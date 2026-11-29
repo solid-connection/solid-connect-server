@@ -36,21 +36,22 @@ public interface UnivApplyInfoRepository extends JpaRepository<UnivApplyInfo, Lo
                          WHERE ir.siteUserId = :siteUserId
                      ))
                      AND uai.termId = :termId
+                     AND function('regexp_like', u.backgroundImageUrl, '[^[:space:]]') = true
            """)
     List<UnivApplyInfo> findAllBySiteUsersInterestedCountryOrRegionAndTermId(@Param("siteUserId") Long siteUserId, @Param("termId") long termId);
 
     @Query("""
                SELECT uai
                FROM UnivApplyInfo uai
-               LEFT JOIN FETCH uai.languageRequirements lr
                LEFT JOIN FETCH uai.homeUniversity hu
                LEFT JOIN FETCH uai.university u
                LEFT JOIN FETCH u.country c
                LEFT JOIN FETCH u.region r
                WHERE uai.termId = :termId
+               AND function('regexp_like', u.backgroundImageUrl, '[^[:space:]]') = true
                ORDER BY FUNCTION('RAND')
            """)
-    List<UnivApplyInfo> findRandomByTermId(@Param("termId") long termId, Pageable pageable); // JPA에서 LIMIT 사용이 불가하므로 Pageable을 통해 0page에서 정해진 개수 만큼 가져오는 방식으로 구현
+    List<UnivApplyInfo> findRandomWithBackgroundImageByTermId(@Param("termId") long termId, Pageable pageable); // JPA에서 LIMIT 사용이 불가하므로 Pageable을 통해 0page에서 정해진 개수 만큼 가져오는 방식으로 구현
 
     default UnivApplyInfo getUnivApplyInfoById(Long id) {
         return findById(id)

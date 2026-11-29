@@ -27,13 +27,13 @@ public class GeneralUnivApplyInfoRecommendService {
 
     @Transactional(readOnly = true)
     @ThunderingHerdCaching(
-            key = "university:recommend:general:{0}:{1}",
+            key = "university:recommend:general:{0}:{1}:with-photo",
             cacheManager = "customCacheManager",
             ttlSec = GENERAL_RECOMMEND_CACHE_TTL_SEC
     )
     public UnivApplyInfoRecommendsResponse getGeneralRecommends(long termId, String termName) {
         Pageable page = PageRequest.of(0, RECOMMEND_UNIV_APPLY_INFO_NUM);
-        List<UnivApplyInfo> generalRecommends = univApplyInfoRepository.findRandomByTermId(termId, page);
+        List<UnivApplyInfo> generalRecommends = univApplyInfoRepository.findRandomWithBackgroundImageByTermId(termId, page);
 
         return new UnivApplyInfoRecommendsResponse(generalRecommends.stream()
                                                            .map(univApplyInfo -> UnivApplyInfoPreviewResponse.of(univApplyInfo, termName))

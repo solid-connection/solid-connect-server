@@ -18,10 +18,14 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.jdbc.core.JdbcTemplate;
 
 @TestContainerSpringBootTest
 @DisplayName("대학 지원 정보 공통 추천 서비스 테스트")
 class GeneralUnivApplyInfoRecommendServiceTest {
+
+    @Autowired
+    private JdbcTemplate jdbcTemplate;
 
     @Autowired
     private GeneralUnivApplyInfoRecommendService generalUnivApplyInfoRecommendService;
@@ -54,6 +58,22 @@ class GeneralUnivApplyInfoRecommendServiceTest {
                 univApplyInfoFixture.서던덴마크대학교_지원_정보(term.getId()),
                 univApplyInfoFixture.코펜하겐IT대학_지원_정보(term.getId())
         );
+    }
+
+    @Test
+    void 배경_이미지가_있는_대학만_추천한다() {
+        // given
+        jdbcTemplate.update("UPDATE host_university SET background_image_url = '' WHERE id = ?",
+                currentTermUnivApplyInfos.get(0).getUniversity().getId());
+        jdbcTemplate.update("UPDATE host_university SET background_image_url = ? WHERE id = ?",
+                " \t ", currentTermUnivApplyInfos.get(1).getUniversity().getId());
+
+        // when
+        var response = generalUnivApplyInfoRecommendService.getGeneralRecommends(term.getId(), term.getName());
+
+        // then
+        assertThat(response.recommendedUniversities()).hasSize(4)
+                .allSatisfy(school -> assertThat(school.backgroundImageUrl()).isNotBlank());
     }
 
     @Test
