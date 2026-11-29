@@ -7,6 +7,7 @@ import com.example.solidconnection.university.dto.UnivApplyInfoPreviewResponse;
 import com.example.solidconnection.university.dto.UnivApplyInfoPreviewResponses;
 import com.example.solidconnection.university.dto.UnivApplyInfoRecommendsResponse;
 import com.example.solidconnection.university.service.LikedUnivApplyInfoService;
+import com.example.solidconnection.university.service.RecommendedUniversityPhotos;
 import com.example.solidconnection.university.service.UnivApplyInfoQueryService;
 import com.example.solidconnection.university.service.UnivApplyInfoRecommendService;
 import java.util.List;
@@ -28,16 +29,16 @@ public class UnivApplyInfoController {
     private final UnivApplyInfoQueryService univApplyInfoQueryService;
     private final LikedUnivApplyInfoService likedUnivApplyInfoService;
     private final UnivApplyInfoRecommendService univApplyInfoRecommendService;
+    private final RecommendedUniversityPhotos recommendedUniversityPhotos;
 
     @GetMapping("/recommend")
     public ResponseEntity<UnivApplyInfoRecommendsResponse> getUnivApplyInfoRecommends(
             @AuthorizedUser(required = false) Long siteUserId
     ) {
-        if (siteUserId == null) {
-            return ResponseEntity.ok(univApplyInfoRecommendService.getGeneralRecommends());
-        } else {
-            return ResponseEntity.ok(univApplyInfoRecommendService.getPersonalRecommends(siteUserId));
-        }
+        var recommendations = siteUserId == null
+                ? univApplyInfoRecommendService.getGeneralRecommends()
+                : univApplyInfoRecommendService.getPersonalRecommends(siteUserId);
+        return ResponseEntity.ok(recommendedUniversityPhotos.withAvailablePhotos(recommendations));
     }
 
     // todo: return 타입 UnivApplyInfoPreviewResponses 같이 객체로 묶어서 반환하는 것으로 변경 필요
