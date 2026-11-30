@@ -23,10 +23,14 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.jdbc.core.JdbcTemplate;
 
 @TestContainerSpringBootTest
 @DisplayName("대학 지원 정보 추천 서비스 테스트")
 class UnivApplyInfoRecommendServiceTest {
+
+    @Autowired
+    private JdbcTemplate jdbcTemplate;
 
     @Autowired
     private UnivApplyInfoRecommendService univApplyInfoRecommendService;
@@ -78,6 +82,19 @@ class UnivApplyInfoRecommendServiceTest {
         univApplyInfoFixture.그라츠공과대학_지원_정보(term.getId());
         univApplyInfoFixture.린츠_카톨릭대학_지원_정보(term.getId());
         univApplyInfoFixture.메이지대학_지원_정보(term.getId());
+    }
+
+    @Test
+    void 관심_지역과_일반_추천_후보에_배경_사진이_없으면_빈_목록을_반환한다() {
+        // given
+        interestedRegionRepository.save(new InterestedRegion(user, regionFixture.영미권()));
+        jdbcTemplate.update("UPDATE host_university SET background_image_url = ' '");
+
+        // when
+        var response = univApplyInfoRecommendService.getPersonalRecommends(user.getId());
+
+        // then
+        assertThat(response.recommendedUniversities()).isEmpty();
     }
 
     @Test
